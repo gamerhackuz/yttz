@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yahtzee Lite</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#0f172a;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;color:white;padding:20px}
+.dice{display:flex;gap:10px;margin:20px 0}
+.die{width:60px;height:60px;background:white;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:28px;color:#0f172a;cursor:pointer;transition:0.2s;border:3px solid transparent}
+.die.held{border-color:#f59e0b;background:#fef3c7}
+.info{display:flex;gap:15px;margin-bottom:15px;color:#94a3b8}
+button{padding:12px 24px;background:#10b981;color:white;border:none;border-radius:10px;cursor:pointer;font-size:16px}
+.score{margin-top:15px;background:#1e293b;padding:10px;border-radius:8px;font-size:14px}
+</style>
+</head>
+<body>
+<h2>🎲 Yahtzee Lite</h2>
+<div class="dice" id="dice"></div>
+<div class="info"><span>Qoldi: <b id="rolls">3</b></span><span>Ball: <b id="score">0</b></span></div>
+<button onclick="roll()">🎲 Tashlash</button>
+<div class="score" id="res">Tashlash uchun tugmani bosing</div>
+<script>
+const dice=[0,0,0,0,0],held=[false,false,false,false,false];let rolls=3;
+const faces=['⚀','⚁','⚂','⚃','⚄','⚅'];
+function render(){
+  document.getElementById('dice').innerHTML=dice.map((v,i)=>`<div class="die ${held[i]?'held':''}" onclick="toggle(${i})">${faces[v-1]||''}</div>`).join('');
+  document.getElementById('rolls').textContent=rolls;
+}
+function toggle(i){if(rolls>0)held[i]=!held[i];render()}
+function roll(){
+  if(rolls<=0)return;
+  for(let i=0;i<5;i++)if(!held[i])dice[i]=Math.floor(Math.random()*6)+1;
+  rolls--;calcScore();render();
+}
+function calcScore(){
+  const counts={};dice.forEach(d=>counts[d]=(counts[d]||0)+1);
+  const vals=Object.values(counts).sort((a,b)=>b-a);
+  let res='';
+  if(vals[0]===5)res='🏆 YAHTZEE! (50 ball)';
+  else if(vals[0]===4)res='🎯 4 xil (40 ball)';
+  else if(vals[0]===3&&vals[1]===2)res='👑 Full House (25 ball)';
+  else if(vals[0]===3)res='3 xil (30 ball)';
+  else if(vals[0]===2&&vals[1]===2)res='2 Juft (15 ball)';
+  else res='Juft: '+Object.entries(counts).find(([k,v])=>v>=2)?.[0]+' yoki hech nima';
+  document.getElementById('res').textContent=res;
+  if(rolls===0)document.getElementById('score').textContent='O\'yin tugadi. Qayta boshlang!';
+}
+render();
+</script>
+</body>
+</html>
